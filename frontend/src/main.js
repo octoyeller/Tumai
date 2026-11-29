@@ -81,7 +81,7 @@ document.getElementById('select').onclick = async () => {
     if (filter == 1) {
         but.innerHTML = '<p>Filter: Mastered</p>'
     } else if (filter == 2) {
-        but.innerHTML = '<p>Filter: Not Learned</p>'
+        but.innerHTML = '<p>Filter: Learning</p>'
     } else {
         but.innerHTML = '<p>Filter: All</p>'
     }
@@ -89,6 +89,7 @@ document.getElementById('select').onclick = async () => {
     const reme = await Get_card()
     await setCard(reme)
     showFace()
+    showScore()
 }
 
 
