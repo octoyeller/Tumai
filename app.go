@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"time"
 	"math/rand"
@@ -13,6 +12,18 @@ import (
 	"Tumai/go/file_roller"
 )
 
+
+const (
+	pNshuf = 0 // non-shuffled (order as in file)
+	pShuf  = 1 // shuffled
+
+	pAll   = 0 // both mastered and not mastered
+	pMast  = 1 // mastered only
+	pNmast = 2 // not mastered only
+)
+
+
+
 // App struct
 type App struct {
 	ctx context.Context
@@ -22,8 +33,9 @@ type App struct {
 	irem int
 	sb sheet.Scoreboard
 	what bool
-	shuffled bool
-	shuf_prox []int
+	order int
+	filter int
+	rem_prox [2][3][]int
 }
 
 // NewApp creates a new App application struct
@@ -88,9 +100,12 @@ func (a *App) Run_file (i int) int {
     a.reme = sheet.Run_sheet (a.list[i])
     a.irem = 0
     a.sb.All = len (a.reme)
-    a.Update_score ()
     a.what = false
-    a.shuffled = false
+
+    a.order = pNshuf
+    a.filter = pAll
+    a.update_proxy ()
+    a.Update_score ()
     return a.sb.All
 }
 
@@ -101,11 +116,24 @@ func (a *App) Get_score () (sheet.Scoreboard) {
 }
 
 func (a *App) Update_score () {
-    a.sb.Reviewed = a.irem
+
+    proxy := a.active_proxy ()
+    a.sb.All = len (proxy)
+
+    reviewed := a.irem
+    if reviewed > a.sb.All {
+        reviewed = a.sb.All
+    }
+    if reviewed < 0 {
+        reviewed = 0
+    }
+
+    a.sb.Reviewed = reviewed
     a.sb.Correct = 0
     a.sb.Wrong = 0
-    for _, val := range a.reme[:a.irem] {
-        if val.Mastered {
+
+    for _, card_id := range proxy [:reviewed] {
+        if card_id >= 0 && card_id < len (a.reme) && a.reme[card_id].Mastered {
             a.sb.Correct++
         }
     }
@@ -117,19 +145,23 @@ func (a *App) Update_score () {
 func (a *App) Get_card () (sheet.Reme) {
 
     if len (a.reme) < 1 {
+        log.Println ("get_card () got empty array")
         return sheet.Reme{}
     }
 
-    if a.shuffled {
-        return a.reme[a.shuf_prox[a.irem]]
+    pid := a.card_index ()
+    if pid < 0 || pid >= len (a.reme) {
+        log.Println ("get_card () got proxy index outside of reme array")
+        return sheet.Reme{}
     }
 
-    return a.reme[a.irem]
+    return a.reme[pid]
 }
 
 
 func (a *App) RidSheet () {
     a.reme = nil
+    a.rem_prox = [2][3][]int{}
 }
 
 
@@ -161,29 +193,38 @@ func (a *App) SaveSheet () {
 
 
 func (a *App) Next_card () (sheet.Reme) {
-    a.reme[a.card_index ()].Mastered = false
-    if a.irem < len (a.reme) {
+    pid := a.card_index ()
+    if pid >= 0 && pid < len (a.reme) {
+        a.reme[pid].Mastered = false
+    }
+    if a.irem < len (a.active_proxy ())-1 {
         a.irem++
     }
-    return a.reme[a.card_index ()]
+    return a.Get_card ()
 }
 
+
 func (a *App) Learn_card () (sheet.Reme) {
-    a.reme[a.card_index ()].Mastered = true
-    if a.irem < len (a.reme) {
+    pid := a.card_index ()
+    if pid >= 0 && pid < len (a.reme) {
+        a.reme[pid].Mastered = true
+    }
+    if a.irem < len (a.active_proxy ())-1 {
         a.irem++
     }
-    return a.reme[a.card_index ()]
+    return a.Get_card ()
 }
+
 
 func (a *App) Previous_card () (sheet.Reme) {
     if a.irem > 0 {
         a.irem--
     }
 
-    return a.reme[a.card_index()]
+    return a.Get_card ()
 
 }
+
 
 
 func (a *App) SwitchWhat () bool {
@@ -196,26 +237,91 @@ func (a *App) GetWhat () bool {
 }
 
 
-func (a *App) SwitchSelect () {
-    fmt.Println ("Select")
-    //  TODO    implement select filter
+func (a *App) SwitchSelect ()  int {
+    a.filter = (a.filter + 1) % 3
+    a.irem = 0
+    a.update_proxy ()
+    a.Update_score ()
+    return a.filter
 }
 
 
 func (a *App) SwitchOrder () bool {
-    a.shuffled = !a.shuffled
-    if a.shuffled {
-        a.shuf_prox = sheet.Shuffler (a.reme)
+
+    if a.order == pShuf {
+        a.order = pNshuf
     } else {
-        a.shuf_prox = nil
+        a.order = pShuf
+        a.update_proxy ()
     }
-    return a.shuffled
+
+    a.irem = 0
+    a.Update_score ()
+
+    ret := a.order == pShuf
+    return ret
 }
 
 
+
 func (a *App) card_index() int {
-    if a.shuffled {
-        return a.shuf_prox[a.irem]
+    prox := a.active_proxy ()
+
+    if len (prox) == 0 {
+        log.Println ("card_index () got empty array")
+        return -1
     }
-    return a.irem
+
+    if a.irem < 0 {
+        return prox[0]
+    }
+
+    if a.irem >= len (prox) {
+        return prox[len (prox)-1]
+    }
+
+    return prox[a.irem]
+}
+
+
+func (a *App) active_proxy () []int {
+    return a.rem_prox[a.order][a.filter]
+}
+
+
+func (a *App) update_proxy () {
+    all := make ([]int, 0, len (a.reme))
+    mast := make ([]int, 0, len (a.reme))
+    nmast := make ([]int, 0, len (a.reme))
+
+    for i, r := range a.reme {
+        all = append (all, i)
+        if r.Mastered {
+            mast = append (mast, i)
+        } else {
+            nmast = append (nmast, i)
+        }
+    }
+
+    a.rem_prox[pNshuf][pAll] = all
+    a.rem_prox[pNshuf][pMast] = mast
+    a.rem_prox[pNshuf][pNmast] = nmast
+
+    a.rem_prox[pShuf][pAll] = shuffle_deck (all)
+    a.rem_prox[pShuf][pMast] = shuffle_deck (mast)
+    a.rem_prox[pShuf][pNmast] = shuffle_deck (nmast)
+}
+
+
+func shuffle_deck (in []int) []int {
+
+    out := make ([]int, len (in))
+    copy (out, in)
+
+    for i := len (out) - 1; i > 0; i-- {
+        j := rand.Intn (i+1)
+        out[i], out[j] = out[j], out[i]
+    }
+
+    return out
 }
