@@ -10,6 +10,7 @@ import (
     "path/filepath"
     "regexp"
     "os"
+    "html"
 
     "github.com/xuri/excelize/v2"
     odso "github.com/fwilhe2/rechenbrett"    // write
@@ -219,6 +220,7 @@ func openODS () (bool, [][]string) {
             var cell_text []string
             for _, p := range cell.P {
                 text := reee.ReplaceAllString (p.XML, "")
+                text = html.UnescapeString (text)
                 if text != "" {
                     cell_text = append (cell_text, text)
                 }
