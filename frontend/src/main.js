@@ -42,6 +42,12 @@ document.getElementById('add_new').onclick = async () => {
 
 document.getElementById('go_to_menu').onclick = async () => {
     showMenu()
+    const w = document.getElementById('what')
+    w.innerHTML = '<p>Show: Name</p>'
+    const f = document.getElementById('select')
+    f.innerHTML = '<p>Filter: All</p>'
+    const o = document.getElementById('order')
+    o.innerHTML = '<p>Order: As Goes</p>'
 }
 
 
@@ -69,7 +75,20 @@ document.getElementById('what').onclick = async () => {
 
 
 document.getElementById('select').onclick = async () => {
-    SwitchSelect()
+    const filter = await SwitchSelect()
+    const but = document.getElementById('select')
+
+    if (filter == 1) {
+        but.innerHTML = '<p>Filter: Mastered</p>'
+    } else if (filter == 2) {
+        but.innerHTML = '<p>Filter: Not Learned</p>'
+    } else {
+        but.innerHTML = '<p>Filter: All</p>'
+    }
+
+    const reme = await Get_card()
+    await setCard(reme)
+    showFace()
 }
 
 
