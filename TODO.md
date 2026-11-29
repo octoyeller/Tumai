@@ -1,0 +1,5 @@
+- [x] Filter
+- [ ] Images
+- [x] HTML sanitization
+- [ ] 4 panel quiz
+- [ ] Android

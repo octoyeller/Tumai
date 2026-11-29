@@ -14,7 +14,7 @@ Offline flashcard app with no limit of cards in single session. Made for learnin
 Add excel file to the list. Can be MS spreadsheet or Libre.
 Pick file and set option:
 - Show: Name / Meaning
-- Filter: `not implemented`
+- Filter: All / Learned / Still Learning
 - Order: Random / As in the file
 
 - `<` - shows previous card.
@@ -39,5 +39,4 @@ Do not touch any spreadsheet opened in the app while it is running. Do not tampe
 
 The state of this application is `as is` and I do not provide any guaranty. If you find a bug then report it or whatever then pray I open github the same year.
 
-If I decide I have too much spare time (or I'll be forced by the lack of sufficient learning tools) I'll add the `Filter` button, images on flashcards.
 If you see this ported to windows, know my day sucked.
