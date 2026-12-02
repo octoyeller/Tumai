@@ -217,65 +217,65 @@ async function render_list() {
 
 
     for (let i = 0; i < entries.length; i++) {
-    const btn = document.createElement('div')
-    btn.className = 'run'
-    btn.id = 'index' + i
+        const btn = document.createElement('div')
+        btn.className = 'run'
+        btn.id = 'index' + i
 
-    const holder = document.createElement('button')
-    holder.className = 'holder'
-    holder.type = 'button'
+        const holder = document.createElement('button')
+        holder.className = 'holder'
+        holder.type = 'button'
 
-    const del = document.createElement('button')
-    del.className = 'del'
+        const del = document.createElement('button')
+        del.className = 'del'
 
-    const cross = document.createElement('p')
-    cross.className = 'x'
-    cross.textContent = 'X'
+        const cross = document.createElement('p')
+        cross.className = 'x'
+        cross.textContent = 'X'
 
-    const nameP = document.createElement('p')
-    nameP.className = 'name'
-    nameP.textContent = entries[i].Name
+        const nameP = document.createElement('p')
+        nameP.className = 'name'
+        nameP.textContent = entries[i].Name
 
-    const pathP = document.createElement('p')
-    pathP.className = 'path'
-    pathP.textContent = entries[i].Path
+        const pathP = document.createElement('p')
+        pathP.className = 'path'
+        pathP.textContent = entries[i].Path
 
-    const cb = document.createElement('div')
-    cb.className = 'cb'
-
-
-    btn.appendChild(holder);
-    btn.appendChild(del);
-    holder.appendChild(nameP);
-    holder.appendChild(pathP);
-    del.appendChild(cross);
-    btn.appendChild(cb);
-
-    // capture this index for the click
-    btn.addEventListener('click', async () => {
-      await roll_file(i);
-
-      const title = document.getElementById ('top');
-      const h = document.createElement('h1');
-      h.textContent = entries[i].Name;
-      title.innerHTML = '';
-      title.appendChild(h);
-
-      render_list();
-    })
-
-    del.addEventListener('click', async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-
-        await RemoveList(i);
-        await render_list();
-    })
+        const cb = document.createElement('div')
+        cb.className = 'cb'
 
 
+        btn.appendChild(holder);
+        btn.appendChild(del);
+        holder.appendChild(nameP);
+        holder.appendChild(pathP);
+        del.appendChild(cross);
+        btn.appendChild(cb);
 
-    list.appendChild(btn);
-  }
+        // capture this index for the click
+        btn.addEventListener('click', async () => {
+          await roll_file(i);
+
+          const title = document.getElementById ('top');
+          const h = document.createElement('h1');
+          h.textContent = entries[i].Name;
+          title.innerHTML = '';
+          title.appendChild(h);
+
+          render_list();
+        })
+
+        del.addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            await RemoveList(i);
+            await render_list();
+        })
+
+
+
+        list.appendChild(btn);
+    }
 }
 
 
