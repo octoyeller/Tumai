@@ -3,3 +3,6 @@
 - [x] HTML sanitization
 - [ ] 4 panel quiz
 - [ ] Android
+- [ ] Center remove button
+- [ ] Icon
+- [x] Respect New Line Characters
